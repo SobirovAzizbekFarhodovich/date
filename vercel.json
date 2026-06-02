@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/send-telegram",
+      "destination": "/api/send-telegram"
+    }
+  ]
+}

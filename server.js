@@ -19,6 +19,15 @@ function send(res, status, body, contentType = "text/plain; charset=utf-8") {
   res.end(body);
 }
 
+function sendNoContent(res) {
+  res.writeHead(204, {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
+  });
+  res.end();
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let body = "";
@@ -47,6 +56,9 @@ async function sendTelegram(data) {
     `Food: ${data.food || "-"}`
   ].join("\n");
 
+  console.log(message);
+
+
   const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
     method: "POST",
     headers: {
@@ -65,9 +77,19 @@ async function sendTelegram(data) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    if (req.method === "POST" && req.url === "/send-telegram") {
+    const route = req.url.split("?")[0];
+
+    if (route === "/send-telegram" && req.method === "OPTIONS") {
+      sendNoContent(res);
+      return;
+    }
+
+    if (route === "/send-telegram" && req.method === "POST") {
       const body = await readBody(req);
-      const data = JSON.parse(body || "{}");
+      const contentType = req.headers["content-type"] || "";
+      const data = contentType.includes("application/json")
+        ? JSON.parse(body || "{}")
+        : Object.fromEntries(new URLSearchParams(body));
       await sendTelegram(data);
       send(res, 200, JSON.stringify({ ok: true }), "application/json; charset=utf-8");
       return;

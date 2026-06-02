@@ -519,16 +519,18 @@
     }
 
     function sendTelegramMessage() {
+      const body = new URLSearchParams({
+        date: state.date,
+        time: state.time,
+        food: state.food
+      });
+
       fetch("/send-telegram", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/x-www-form-urlencoded"
         },
-        body: JSON.stringify({
-          date: state.date,
-          time: state.time,
-          food: state.food
-        })
+        body
       }).catch(() => {
         // Opening index.html directly still works visually; Telegram sending needs server.js.
       });
