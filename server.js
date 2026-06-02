@@ -3,6 +3,7 @@ require("dotenv").config();
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+require("dotenv").config();
 
 const port = Number(process.env.PORT || 3001);
 const botToken = process.env.TELEGRAM_BOT_TOKEN;

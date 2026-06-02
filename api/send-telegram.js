@@ -1,3 +1,19 @@
+function parseBody(body) {
+  if (!body) {
+    return {};
+  }
+
+  if (typeof body === "object") {
+    return body;
+  }
+
+  try {
+    return JSON.parse(body);
+  } catch {
+    return Object.fromEntries(new URLSearchParams(body));
+  }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Origin", "*");
@@ -20,7 +36,7 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const data = req.body || {};
+  const data = parseBody(req.body);
   const message = [
     "New date response 💌",
     "",
