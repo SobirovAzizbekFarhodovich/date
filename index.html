@@ -512,8 +512,25 @@
         button.addEventListener("click", () => {
           const food = foods[Number(button.dataset.food)];
           state.food = `${food.emoji} ${food.name}`;
+          sendTelegramMessage();
           transition(finalMessage);
         });
+      });
+    }
+
+    function sendTelegramMessage() {
+      fetch("/send-telegram", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          date: state.date,
+          time: state.time,
+          food: state.food
+        })
+      }).catch(() => {
+        // Opening index.html directly still works visually; Telegram sending needs server.js.
       });
     }
 
